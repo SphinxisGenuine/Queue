@@ -8,7 +8,7 @@ jobId:string,
 userId:string
 status:Jobstatus
 }
-// const inmem:Map<string,job>= new Map()
+// const jobid:Map<string,job>= new Map()
 const queue:job[]=[]
 
 app.post('/send-email',async (req:any,res:any)=>{ 
@@ -24,6 +24,24 @@ res.json({msg:"success",})
 console.log(queue)
 })
 
+
 app.listen(3000,()=>{
 console.log("THE port is runnning on port 3000")
+
 })
+
+async function worker() {
+  while(true){
+    if(queue.length>0){
+        const job = queue.shift()
+        console.log("Job started proccesing "+job?.jobId)
+        await new Promise((res)=>{
+            setTimeout(res,2000)
+        },)
+        console.log("JOB is proccesed ")
+    }
+    await new Promise(res=>setTimeout(res,1000))
+  }
+}
+
+worker()

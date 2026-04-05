@@ -8,7 +8,8 @@ app.post('/send-email', async (req, res) => {
     const jobid = crypto.randomUUID();
     const obj = {
         jobId: jobid,
-        userId: userId
+        userId: userId,
+        status: "pending"
     };
     queue.push(obj);
     res.json({ msg: "success", });
@@ -17,4 +18,18 @@ app.post('/send-email', async (req, res) => {
 app.listen(3000, () => {
     console.log("THE port is runnning on port 3000");
 });
+async function worker() {
+    while (true) {
+        if (queue.length > 0) {
+            const job = queue.shift();
+            console.log("Job started proccesing " + job?.jobId);
+            await new Promise((res) => {
+                setTimeout(res, 2000);
+            });
+            console.log("JOB is proccesed ");
+        }
+        await new Promise(res => setTimeout(res, 1000));
+    }
+}
+worker();
 //# sourceMappingURL=index.js.map
