@@ -7,9 +7,10 @@ interface job {
 jobId:string,
 userId:string
 status:Jobstatus
+retrycount:number
 }
-// const jobid:Map<string,job>= new Map()
-const queue:job[]=[]
+const jobs:Map<string,job>= new Map()
+const queueofid:string[]=[]
 
 app.post('/send-email',async (req:any,res:any)=>{ 
 const {userId}= req.body
@@ -17,11 +18,14 @@ const jobid=crypto.randomUUID()
 const obj:job ={
 jobId:jobid,
 userId:userId,
-status:"pending"
+status:"pending",
+retrycount:0
 }
-queue.push(obj)
+
+queueofid.push(obj.jobId)
+jobs.set(obj.jobId,obj)
 res.json({msg:"success",})
-console.log(queue)
+
 })
 
 
@@ -32,19 +36,27 @@ console.log("THE port is runnning on port 3000")
 
 async function worker() {
   while(true){
-    if(queue.length>0){
-        const job = queue.shift()
+    if(queueofid.length>0){
+        const jobid = queueofid.shift()!
+        const job=jobs.get(jobid)
         console.log("Job started proccesing "+job?.jobId)
-
         const r=Math.random()
+        //succes
         if(r>0.3){
              await new Promise((res)=>{
             setTimeout(res,2000)
         },)
+        job!.status="completed"
+        jobs.set(jobid,job!)
         console.log("JOB is proccesed ")
         }
+        //failure
         else{
             await new Promise((res)=>{setTimeout(res,1000)})
+            job!.status="failed"
+            job!.retrycount++
+            jobs.set(jobid,job!)
+            queueofid.push(jobid)
             console.log("proceesing ob failed "+job?.jobId)
         }
        
