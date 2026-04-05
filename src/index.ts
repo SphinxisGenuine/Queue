@@ -35,10 +35,19 @@ async function worker() {
     if(queue.length>0){
         const job = queue.shift()
         console.log("Job started proccesing "+job?.jobId)
-        await new Promise((res)=>{
+
+        const r=Math.random()
+        if(r>0.3){
+             await new Promise((res)=>{
             setTimeout(res,2000)
         },)
         console.log("JOB is proccesed ")
+        }
+        else{
+            await new Promise((res)=>{setTimeout(res,1000)})
+            console.log("proceesing ob failed "+job?.jobId)
+        }
+       
     }
     await new Promise(res=>setTimeout(res,1000))
   }
